@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Jonghyun Beik — Software Engineer</title>
+<meta name="description" content="Software engineer in Seoul. Kiosk app, uploads, job queue and monitoring for 3D body-scan kiosks at VBody; LLM tools checked by code.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#built">Skip to content</a>
+<main class="home">
+
+<header>
+  <h1 class="name">Jonghyun Beik</h1>
+  <p class="role">Software engineer, Seoul</p>
+  <p class="intro">At VBody I build and run the kiosk app, uploads, job queue and monitoring behind 3D body-scan kiosks used by 18 institutions. Outside work I build LLM tools whose output is checked by code. Applying for the AI Agent Engineer Intern role at Delight.ai.</p>
+  <p class="links"><a href="resume.pdf">Resume</a> · <a href="https://github.com/inoaole">GitHub</a> · <a href="mailto:jong0917@yonsei.ac.kr">jong0917@yonsei.ac.kr</a></p>
+</header>
+
+<section id="built">
+<h2>What I built at VBody <span class="when-inline">2026.02 – now</span></h2>
+<figure class="artifact">
+<svg viewBox="0 0 640 262" role="img" aria-label="VBody system. Mostly my code: kiosk app, resumable upload, activity log, monitoring and alerts. Improved: API and job queue. Built by others: GPU workers and web report.">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>
+  <g stroke="#111">
+    <rect x="0" y="20" width="104" height="58" fill="#39729e" stroke="#39729e"/>
+    <rect x="134" y="20" width="104" height="58" fill="#39729e" stroke="#39729e"/>
+    <rect x="268" y="20" width="104" height="58" fill="#d9d9d9"/>
+    <rect x="402" y="20" width="104" height="58" fill="#fff"/>
+    <rect x="536" y="20" width="104" height="58" fill="#fff"/>
+    <rect x="0" y="140" width="104" height="58" fill="#39729e" stroke="#39729e"/>
+    <rect x="268" y="140" width="238" height="58" fill="#39729e" stroke="#39729e"/>
+  </g>
+  <g text-anchor="middle" font-size="12">
+    <text x="52" y="45" fill="#fff">Kiosk app</text><text x="52" y="63" fill="#ffffff" fill-opacity="0.8">Electron</text>
+    <text x="186" y="45" fill="#fff">Upload</text><text x="186" y="63" fill="#ffffff" fill-opacity="0.8">resumable</text>
+    <text x="320" y="45" fill="#111">API + job queue</text><text x="320" y="63" fill="#444">FastAPI, Redis</text>
+    <text x="454" y="45" fill="#111">GPU workers</text><text x="454" y="63" fill="#666">3D analysis</text>
+    <text x="588" y="45" fill="#111">Web report</text><text x="588" y="63" fill="#666">for clinics</text>
+    <text x="52" y="165" fill="#fff">Activity log</text><text x="52" y="183" fill="#ffffff" fill-opacity="0.8">55 events</text>
+    <text x="387" y="165" fill="#fff">Monitoring and alerts</text><text x="387" y="183" fill="#ffffff" fill-opacity="0.8">separate service · 11 rules · Discord</text>
+  </g>
+  <g stroke="#111" marker-end="url(#a)">
+    <line x1="104" y1="49" x2="132" y2="49"/><line x1="238" y1="49" x2="266" y2="49"/><line x1="372" y1="49" x2="400" y2="49"/><line x1="506" y1="49" x2="534" y2="49"/>
+    <line x1="52" y1="78" x2="52" y2="138"/>
+  </g>
+  <g stroke="#111" stroke-dasharray="4 3" marker-end="url(#a)">
+    <line x1="320" y1="140" x2="320" y2="80"/><line x1="454" y1="140" x2="454" y2="80"/>
+  </g>
+  <text x="330" y="114" font-size="11" fill="#666">watches</text>
+  <g font-size="11" fill="#444">
+    <rect x="0" y="236" width="12" height="12" fill="#39729e" stroke="#39729e"/><text x="18" y="246">mostly my code</text>
+    <rect x="124" y="236" width="12" height="12" fill="#d9d9d9" stroke="#111"/><text x="142" y="246">improved</text>
+    <rect x="222" y="236" width="12" height="12" fill="#fff" stroke="#111"/><text x="240" y="246">built by others</text>
+  </g>
+</svg>
+</figure>
+<div class="inv">
+  <div class="it"><a class="n" href="work/alert-service.html">Monitoring and alerts</a><p class="d">A separate service with 11 rules posting to Discord, built after a worker outage went unnoticed for days. 43 of 47 final scan failures (Jul–Oct 2026) alerted on their own.</p></div>
+  <div class="it"><a class="n" href="work/activity-log.html">Device activity log</a><p class="d">Read 1,038 support messages and labeled 56 cases by outcome, then designed 55 log events, each answering one support question. On day one, 15 devices showed 5 causes without remote access.</p></div>
+  <div class="it"><span class="n">Job queue</span><p class="d">Improved the existing queue: one conditional UPDATE against duplicate jobs, reassignment when a worker stops, fair per-center dispatch (7 rules compared in simulation; max wait 128 → 9 min).</p></div>
+  <div class="it"><span class="n">Resumable upload</span><p class="d">32 MiB resumable chunks and an on-disk retry queue in the kiosk app. An upload finished through a 10-min Wi-Fi cut without reshooting.</p></div>
+  <div class="it"><span class="n">Motion analysis on the kiosk</span><p class="d">MediaPipe instead of RTMPose for kiosks without CUDA; browser GPU delegation cut inference from 401 to 51 ms.</p></div>
+  <div class="it"><span class="n">Idle database</span><p class="d">Moved 60 s polling and 5-min status reports to Redis Streams and latest-value writes, so the serverless Postgres stops waking up when idle.</p></div>
+  <div class="it"><span class="n">12-PC recording sync</span><p class="d">Recording across 12 PCs and 40 webcams without a hardware trigger; all 11 measured PCs within ±20 ms. Used by a university lab for 4DGS.</p></div>
+</div>
+</section>
+
+<section id="llm">
+<h2>LLM and agent tools</h2>
+<div class="inv">
+  <div class="it"><a class="n" href="https://github.com/inoaole/jd-code-evidence">JD code evidence</a><p class="d">Paste a GitHub repo and a job description: each requirement is marked strong, partial or none with commit-pinned code as evidence, and the score is computed in code, not by the model. On 30 labeled questions the right file is in the top 6 for 20 of 24; the 0.35 refusal threshold also refuses 6 answerable ones. I taught it at Pirogramming, a dev club, to about 30 students, who wrote six of its steps.</p></div>
+  <div class="it"><a class="n" href="work/grounded-notes.html">Grounded lesson notes</a><p class="d">Lesson notes from tutoring transcripts. Code drops any claim without a real paragraph citation and any student quote that is not verbatim.</p></div>
+  <div class="it"><a class="n" href="https://github.com/inoaole/cloud-claude">cloud-claude</a><p class="d">A phone PWA to watch and steer Claude Code sessions on my machines over WebSocket, with no duplicate events across retries.</p></div>
+  <div class="it"><span class="n">Team workflow skills</span><p class="d">6 skills from issue to release for Claude Code and Codex, used by a side-project team; CI keeps both copies identical.</p></div>
+  <div class="it"><span class="n">Assignment grading skill</span><p class="d">For a dev club: runs each submitted app headless and applies the rubric; sensitive calls stay with a person.</p></div>
+</div>
+</section>
+
+<section id="other">
+<h2>Other</h2>
+<div class="inv">
+  <div class="it"><span class="n">Tapkick, co-founder</span><p class="d">Solo-entry futsal matches in Hanoi, run remotely from Seoul without an app: 63 matches, 693 participants, break-even 2.5 months after the first match.</p></div>
+  <div class="it"><span class="n">Motion metric validation</span><p class="d">16 motion metrics checked against 3 expert raters with AUC and a person-level bootstrap; one pointed the opposite way and its reading was changed.</p></div>
+</div>
+</section>
+
+<section id="why">
+<h2>Why Delight</h2>
+<p>Support questions from the institutions using our kiosks came to me. I read 1,038 of those messages, labeled 56 cases by whether they were resolved, and designed the kiosk log so that each event answers one support question; on day one it showed 5 causes across 15 devices without remote access. I also designed a read-only MCP server so the support team, or an agent, could ask the logs directly. Once the causes were fixed the support messages stopped, so it was never urgent enough to build. The slowest part of all of it was deciding by hand whether a case was actually resolved. Delight builds agents that answer customers from a company's own systems, and checking whether those answers hold up is the work I want to do.</p>
+<p class="small">Not done yet: beyond a 30-question retrieval check, I have not evaluated LLM answers or agents.</p>
+</section>
+
+<section id="how">
+<h2>How I work</h2>
+<p>I write the checks before the change and watch them fail. This site has one: <a href="check.py">check.py</a> held 15 failing rules before the last redesign, and every review finding since became a rule before the page was fixed.</p>
+</section>
+
+<section id="experience">
+<h2>Experience</h2>
+<div class="rows">
+  <div class="row"><span class="when">2026.02 – now</span><div>Software Engineer, VBody<p class="small">Intern until July, then contract.</p></div></div>
+  <div class="row"><span class="when">2025.08 – 2026.04</span><div>Co-founder, Tapkick</div></div>
+  <div class="row"><span class="when">2023 –</span><div>Yonsei University, Computer Science<p class="small">3rd year completed, on leave. Before: IB Diploma, Reigate Grammar School Vietnam, full scholarship.</p></div></div>
+</div>
+<p class="small" style="margin-top:28px">Python, TypeScript, SQL · FastAPI, PostgreSQL, Redis Streams, Prometheus, Docker · Electron, React · English (fluent), Korean (native)</p>
+</section>
+
+</main>
+</body>
+</html>

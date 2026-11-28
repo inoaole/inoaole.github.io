@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Grounded notes — Jonghyun Beik</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="toc" aria-label="On this page"><ol><li><a href="#problem">A tidy summary erases the evidence</a></li><li><a href="#options">Four ways to keep the model honest</a></li><li><a href="#rules">What validate() drops</a></li><li><a href="#limits">What it has not proven</a></li><li><a href="#who">Who did what</a></li></ol></nav>
+<main>
+<p class="back no-print"><a href="../index.html">← Jonghyun Beik</a></p>
+<h1>Grounded lesson notes</h1>
+<p class="meta">Personal project · 2026.10 · solo · Python, Claude via claude -p (JSON schema)</p>
+<article id="content">
+<figure class="artifact">
+<pre><code># notes/llm.py (excerpt, unedited lines)
+def validate(r: dict, paras: list[dict], book: dict | None = None) -&gt; tuple[dict, int]:
+    order = {p[&quot;id&quot;]: i for i, p in enumerate(paras)}
+    student = {p[&quot;id&quot;]: [text_of(t) for t in p[&quot;turns&quot;] if t[&quot;speaker&quot;] == &quot;student&quot; and not t[&quot;echo&quot;]] for p in paras}
+    dropped = 0
+
+    def refs(xs):
+        nonlocal dropped
+        ok = [x for x in xs if x in order]
+        dropped += len(xs) - len(ok)
+        return ok
+
+    def verbatim(m):
+        return any(m[&quot;quote&quot;] and m[&quot;quote&quot;] in s for s in student.get(m[&quot;paragraph&quot;], []))
+
+    mis = [m for m in r[&quot;misconceptions&quot;] if verbatim(m)]
+    ...
+        ev = [x for x in u[&quot;evidence&quot;] if x in order or x in events]
+        dropped += len(u[&quot;evidence&quot;]) - len(ev)
+        if not ev:  # a verdict whose evidence was all made up is a guess
+            dropped += 1
+            continue</code></pre>
+<figcaption>notes/llm.py, excerpt. Lines unedited; the docstring and the middle are elided.</figcaption>
+</figure>
+
+<h2 id="problem">A tidy summary erases the evidence</h2>
+<p>I record physics tutoring sessions (English with Korean mixed in) and generate lesson notes from the transcript. The student's wrong phrasings are the diagnostic evidence, and LLMs tidy speech: if a wrong term is rewritten into the right one, the evidence of the misconception disappears. A summary can also contain things that were never said.</p>
+<p class="small">Lessons are recorded with consent. The student is a minor: audio and transcripts are stored locally, and the transcript goes to the model only in a headless call with no saved session.</p>
+
+<h2 id="options">Four ways to keep the model honest</h2>
+<dl>
+  <dt>Prompt asks for sources</dt><dd>The model asserts its own citations; nothing checks them.</dd>
+  <dt>JSON schema only</dt><dd>Guarantees the shape, not that a cited paragraph exists or a quote is real.</dd>
+  <dt>Schema + code check (chosen)</dt><dd>A deterministic <code>validate()</code> decides what is kept.</dd>
+  <dt>Entailment check (NLI or LLM judge)</dt><dd>Would catch a paraphrase the transcript does not support, which the structure check misses. Not built: a judge needs its own labeled set before its verdicts mean anything.</dd>
+</dl>
+
+<h2 id="rules">What validate() drops</h2>
+<dl>
+  <dt>A citation to a paragraph that does not exist</dt><dd>The claim is dropped.</dd>
+  <dt>A student quote that is not a verbatim substring of the transcript</dt><dd>The quote is dropped; wrong phrasings that are real survive untouched.</dd>
+  <dt>A judgment whose evidence is all invented</dt><dd>The judgment is dropped.</dd>
+</dl>
+<p>The model runs headless with zero tools and no saved session. Tokens and list cost are recorded for every note; 86 tests cover the notes pipeline.</p>
+
+<h2 id="limits">What it has not proven</h2>
+<p>Real use so far: one 51.9-minute lesson (566 paragraphs, 25 chunks, 3 misconception quotes kept, list cost about $0.47) and two meeting notes. Across 6 runs on these recordings, validate() dropped 0 items, so it is a guard that has not had to fire. It has not been tested against planted fabrications, it checks structure only (references, verbatim quotes) and not whether a paraphrase is entailed, and its precision and recall are unmeasured. The next step is a small set of planted errors.</p>
+<p class="small">Related: an evaluation design for choosing a speech-to-text engine (29 candidates → 6; metrics include how often a student's wrong term is preserved). The scoring code is written; the comparison has not been run.</p>
+
+<h2 id="who">Who did what</h2>
+<p>Solo project. I made the design decisions; Claude Code wrote most of the code.</p>
+</article>
+</main>
+</body>
+</html>

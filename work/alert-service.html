@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Alert service — Jonghyun Beik</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="toc" aria-label="On this page"><ol><li><a href="#outage">The outage that started it</a></li><li><a href="#separate">Why a separate service</a></li><li><a href="#delivery">Delivering each alert once</a></li><li><a href="#measure">What 2.1 minutes measures</a></li><li><a href="#who">Who did what</a></li></ol></nav>
+<main>
+<p class="back no-print"><a href="../index.html">← Jonghyun Beik</a></p>
+<h1>Alert service for GPU scan workers</h1>
+<p class="meta">VBody · 2026.03–10 · FastAPI, Redis Streams, Prometheus, Discord</p>
+<article id="content">
+<figure class="artifact">
+<div class="alert">
+  <div class="t">워커 다운: gpu-worker-03-gpu0</div>
+  <div class="grid">
+    <div><span class="k">Worker ID</span>gpu-worker-03-gpu0</div>
+    <div><span class="k">GPU</span>NVIDIA GeForce RTX 5070 Ti</div>
+    <div><span class="k">Status</span>idle</div>
+    <div><span class="k">Last Heartbeat</span><span class="code">2026-04-23T11:49:42.945365Z</span></div>
+  </div>
+  <div class="foot">VBody Monitor | CRITICAL · 26. 4. 23. 오후 8:51</div>
+</div>
+<div class="alert" style="margin-top:12px">
+  <div class="t">워커 복구: gpu-worker-03-gpu0</div>
+  <div class="grid">
+    <div><span class="k">Worker ID</span>gpu-worker-03-gpu0</div>
+    <div><span class="k">GPU</span>NVIDIA GeForce RTX 5070 Ti</div>
+    <div><span class="k">Status</span>idle</div>
+  </div>
+  <div class="foot">VBody Monitor | INFO · 26. 4. 23. 오후 8:53</div>
+</div>
+<figcaption>A real pair from the production channel, 2026-04-23 (status icons omitted; no customer data in either). Last heartbeat 20:49:42 KST, down alert 20:51, recovery alert 20:53. The titles now read "처리 서버 응답 없음" and "처리 서버 정상 복구", plain Korean for the support staff who act on them.</figcaption>
+</figure>
+
+<h2 id="outage">The outage that started it</h2>
+<p>Kiosks upload scans, 3–5 GPU workers analyze them, and reports go to clinics. In March 2026 a GPU worker stopped and nobody noticed for days; it came back only after a physical reboot. Detection and alert code existed but nothing ran it, and errors lived only in console logs. The team is small, and the people who handle site support are not developers.</p>
+
+<h2 id="separate">Why a separate service</h2>
+<dl>
+  <dt>Checks inside the API</dt><dd>Stops exactly when the API crashes or redeploys, the moment monitoring matters most.</dd>
+  <dt>Sentry + Grafana</dt><dd>Cannot take operational actions (DLQ retry), $26–75/month, one more tool to watch.</dd>
+  <dt>Separate monitoring service (chosen)</dt><dd>One more service to run (~$5/month) and no automatic DB/HTTP instrumentation. Moved out of the API into its own repo in 2026.04.</dd>
+</dl>
+
+<h2 id="delivery">Delivering each alert once</h2>
+<dl>
+  <dt>One firing and one recovery alert per incident</dt><dd>Repeated alerts during an outage get muted. Firing state is a Redis key (SET NX, 24 h TTL), so a restart does not re-send; recovery needs 2 healthy checks in a row.</dd>
+  <dt>Redis Stream over Pub/Sub</dt><dd>Pub/Sub drops messages when nobody listens, so failures during a monitor redeploy would be lost. A stream keeps them until consumed.</dd>
+  <dt>A pending claim, then a sent mark</dt><dd>Marking before sending loses an alert when the send fails; marking after duplicates it on redelivery. The pending claim expires after 5 minutes, so after a crash mid-send the alert goes out again, possibly twice.</dd>
+  <dt>Text for the people who act on it</dt><dd>Center, scan, server, retry count, failed stage and a hint; the title links to the job's timeline.</dd>
+</dl>
+<figure>
+<svg viewBox="0 0 680 230" role="img" aria-label="API and GPU workers write errors to a Redis Stream; the monitoring service consumes it, marks pending then sent, and posts to Discord; an hourly job reconciles the database with alert history.">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>
+  <g fill="#fff" stroke="#111">
+    <rect x="4" y="30" width="140" height="64"/>
+    <rect x="182" y="30" width="130" height="64"/>
+    <rect x="350" y="20" width="170" height="84"/>
+    <rect x="558" y="30" width="118" height="64"/>
+    <rect x="152" y="150" width="190" height="56" stroke-dasharray="4 3"/>
+  </g>
+  <g fill="#111" text-anchor="middle">
+    <text x="74" y="56">API + GPU workers</text><text x="74" y="76" fill="#595959">errors</text>
+    <text x="247" y="56">Redis Stream</text><text x="247" y="76" fill="#595959">kept until read</text>
+    <text x="435" y="46">Monitoring service</text><text x="435" y="66" fill="#595959">detect loop · 11 rules</text><text x="435" y="86" fill="#595959">pending → sent</text>
+    <text x="617" y="56">Discord</text><text x="617" y="76" fill="#595959">fire · recover</text>
+    <text x="247" y="174">Heartbeat keys, Postgres</text><text x="247" y="192" fill="#595959">latest values, job state</text>
+  </g>
+  <g stroke="#111" marker-end="url(#a)">
+    <line x1="144" y1="62" x2="180" y2="62"/><line x1="312" y1="62" x2="348" y2="62"/><line x1="520" y1="62" x2="556" y2="62"/>
+    <line x1="342" y1="178" x2="420" y2="106" stroke-dasharray="4 3"/>
+    <line x1="74" y1="94" x2="150" y2="168"/>
+  </g>
+  <text x="372" y="160" fill="#595959">read each loop · hourly reconcile</text>
+</svg>
+<figcaption>Errors go to a Redis Stream; the monitor reads it, marks pending then sent, and posts to Discord. Heartbeats and job state are read each loop and reconciled hourly.</figcaption>
+</figure>
+
+<h2 id="measure">What 2.1 minutes measures</h2>
+<p>For each worker_down alert, the time until the next recovery alert for the same worker, from <code>monitor.alert_history</code>: 21 pairs between 2026-08-07 and 09-30, median 2.1 min, longest 27.3 min; every down alert had a matching recovery. The loop runs every 60 s and recovery needs two healthy checks in a row, so about 2 minutes is the floor: most downs were brief and over by the next check. The number shows that every incident was opened and closed by an alert. How fast a down was noticed was not measured separately.</p>
+<p>Failed scans, 2026.07–10: 43 of 47 final failures alerted automatically (job-failed alerts in alert_history joined to scans whose final status is failed). Of the 4 misses, 1 was grouped away by the 60 s per-error-group limit across different scans and 3 never finished uploading, so they were outside alert scope; the limit position and reconcile criteria are being changed. No single transaction spans Redis, the database and Discord, so this does not claim zero loss.</p>
+
+<h2 id="who">Who did what</h2>
+<p>Mine: the detection loop, alert engine and rules, stream delivery, the reconcile job, the job-detail data API, moving the monitor into its own repo. By git blame on origin/main (2026-11-17), 89% of the current lines under app/ and tests/ are mine; 22 of my 42 commits were co-authored with Claude Code. Not mine: retry ×3 and the DLQ, which existed before I joined, and the job-detail screen, built by a teammate.</p>
+</article>
+</main>
+</body>
+</html>

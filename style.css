@@ -1,0 +1,121 @@
+/* v3: one quiet column (refs 03 paco, 04 emil, 07 danluu), artifacts as the only visuals, postmortem-style case pages (16, 09) */
+:root {
+  --text: #171717; --accent: #39729e; --sub: #555; --meta: #767676; --rule: #e8e8e8; --tint: #f5f5f5; --ink: #111; --ink-text: #ededed; --bg: #fdfdfc;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.7 var(--sans); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+main { max-width: 40rem; margin: 0 auto; padding: 96px 20px 120px; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 16px; top: 8px; }
+p { margin: 0; }
+p + p { margin-top: 16px; }
+
+a { color: var(--accent); text-decoration: underline 1px; text-decoration-color: #39729e59; text-underline-offset: .22em; }
+a:hover { text-decoration-color: var(--accent); }
+
+/* header */
+.name { font-size: 24px; line-height: 1.3; font-weight: 600; letter-spacing: -.01em; margin: 0; }
+.role { color: var(--meta); margin-top: 2px; }
+.intro { margin-top: 24px; }
+.links { margin-top: 16px; color: var(--meta); font-size: 15px; }
+
+/* sections: space only, no rules (pattern 4) */
+section { margin-top: 88px; }
+section > h2 { font: 500 15px/1.5 var(--sans); color: var(--meta); margin: 0 0 24px; }
+
+/* work list: title, grey line, date (pattern 3) */
+.entry + .entry { margin-top: 28px; }
+.entry .top { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; }
+.entry .title { font-weight: 500; }
+.entry .date { font: 13px var(--mono); color: var(--meta); white-space: nowrap; }
+.entry .desc { color: var(--sub); margin-top: 2px; }
+.also { color: var(--sub); font-size: 15px; margin-top: 28px; }
+
+/* artifacts */
+.artifact { margin: 36px 0 0; }
+.artifact pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding: 20px 22px; background: var(--ink); color: var(--ink-text); font: 13px/1.6 var(--mono); overflow-x: auto; border-radius: 6px; }
+.artifact pre code { font: inherit; background: none; padding: 0; color: inherit; }
+.artifact figcaption, figure figcaption { font: 13px/1.5 var(--mono); color: var(--meta); margin-top: 10px; }
+.alert { border-left: 3px solid var(--ink); background: var(--tint); padding: 16px 20px; font-size: 14px; line-height: 1.55; border-radius: 0 6px 6px 0; }
+.alert .t { font-weight: 600; }
+.alert .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; margin: 12px 0; }
+.alert .grid > * { min-width: 0; }
+.alert .k { display: block; font-size: 12px; color: var(--meta); }
+.alert .code { font: 12px/1.5 var(--mono); color: var(--sub); overflow-wrap: anywhere; }
+.alert .foot { font-size: 12px; color: var(--meta); margin-top: 10px; }
+
+/* lists that replace tables */
+dl { margin: 0; }
+dt { font-weight: 500; }
+dd { margin: 2px 0 0; color: var(--sub); }
+dd + dt { margin-top: 18px; }
+dl.map dt { font: 500 14px var(--mono); }
+ul { margin: 0; padding-left: 1.2em; }
+li + li { margin-top: 10px; }
+.quiet { color: var(--sub); }
+.small { font-size: 15px; color: var(--sub); }
+
+/* home inventory: name | one line, hairline between rows (patterns 3, 4, 10) */
+main.home { max-width: 46rem; }
+.when-inline { font: 13px var(--mono); color: var(--meta); margin-left: 8px; }
+#built .artifact { margin: 0 0 32px; }
+.inv .it { display: grid; grid-template-columns: 13rem 1fr; gap: 24px; padding: 16px 0; border-top: 1px solid var(--rule); }
+.inv .it:last-child { border-bottom: 1px solid var(--rule); }
+.inv .it > * { min-width: 0; }
+.inv .n { font-weight: 500; }
+.inv span.n { color: var(--text); }
+.inv .d { color: var(--sub); font-size: 16px; line-height: 1.6; }
+
+/* experience: date | role (pattern 10) */
+.rows .row { display: grid; grid-template-columns: 9rem 1fr; gap: 16px; }
+.rows .row > * { min-width: 0; }
+.rows .row + .row { margin-top: 20px; }
+.rows .when { font: 13px/2.1 var(--mono); color: var(--meta); }
+
+/* case pages: postmortem shape */
+.back { font: 13px var(--mono); margin-bottom: 48px; }
+h1 { font-size: 30px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; margin: 0; }
+.meta { color: var(--meta); font-size: 14px; margin-top: 10px; }
+article h2 { font-size: 20px; line-height: 1.35; font-weight: 600; letter-spacing: -.005em; margin: 64px 0 14px; }
+article h2 + p, article h2 + dl, article h2 + ul { margin-top: 0; }
+article p + dl, article dl + p, article ul + p, article p + ul { margin-top: 18px; }
+figure { margin: 28px 0 0; }
+svg { width: 100%; height: auto; font: 12px var(--sans); }
+code { font: 14px var(--mono); background: var(--tint); padding: 1px 4px; border-radius: 3px; }
+.toc { display: none; }
+@media (min-width: 1180px) {
+  .toc { display: block; position: fixed; top: 168px; left: calc(50% - 20rem - 220px); width: 180px; font-size: 13px; line-height: 1.5; }
+  .toc ol { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+  .toc li { counter-increment: t; display: grid; grid-template-columns: 24px 1fr; margin-top: 10px; }
+  .toc li::before { content: counter(t, decimal-leading-zero); font-family: var(--mono); color: var(--meta); }
+  .toc a { text-decoration: none; color: var(--sub); }
+  .toc a:hover { color: var(--text); }
+}
+
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  main { padding: 56px 16px 96px; }
+  section { margin-top: 64px; }
+  h1 { font-size: 26px; }
+  .entry .top { display: block; }
+  .entry .date { display: block; }
+  .inv .it { grid-template-columns: 1fr; gap: 4px; }
+  .when-inline { display: block; margin: 2px 0 0; }
+  .rows .row { grid-template-columns: 1fr; gap: 0; }
+  .alert .grid { grid-template-columns: 1fr 1fr; }
+  figure { overflow-x: auto; }
+  figure svg { min-width: 600px; }
+}
+
+@media print {
+  .skip, .no-print, .toc { display: none; }
+  body { font-size: 10.5pt; }
+  main { padding: 0; max-width: none; }
+  a { text-decoration: none; }
+  section { margin-top: 24px; break-inside: avoid; }
+  .artifact pre { background: none; color: var(--text); border: 1px solid var(--rule); white-space: pre-wrap; }
+  .small, .also, .desc { font-size: 10pt; }
+  .links a[href^="http"]::after { content: " (" attr(href) ")"; }
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Activity log — Jonghyun Beik</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="toc" aria-label="On this page"><ol><li><a href="#messages">What 1,038 support messages showed</a></li><li><a href="#storage">The storage decision changed three times</a></li><li><a href="#rules">Three rules for the log</a></li><li><a href="#day-one">Day one</a></li><li><a href="#touch">The touchscreen ticket</a></li><li><a href="#who">Who did what</a></li></ol></nav>
+<main>
+<p class="back no-print"><a href="../index.html">← Jonghyun Beik</a></p>
+<h1>Device activity log designed from support chats</h1>
+<p class="meta">VBody · 2026.11 · kiosk app 1.3.4 · Electron, Firebase Storage</p>
+<article id="content">
+<figure class="artifact">
+<dl class="map">
+  <dt>APP_START</dt><dd>Was the last shutdown normal, and when was the device last alive?</dd>
+  <dt>POWER_SUSPEND</dt><dd>Did the device go to sleep?</dd>
+  <dt>SCREEN_LOCK</dt><dd>Was the lock screen up, meaning auto-login was off?</dd>
+  <dt>RENDERER_GONE</dt><dd>Why did the screen process die?</dd>
+</dl>
+<figcaption>4 of the 55 event types and the support question each one answers, translated from the event catalog. A test fails if any event type has no question.</figcaption>
+</figure>
+
+<h2 id="messages">What 1,038 support messages showed</h2>
+<p>Scan kiosks (Windows PCs with a camera and turntable) sit in clinics and schools, and one developer handled support by remote desktop. I read every message in 41 support chat rooms (1,038 messages, 2025.11 – 2026.11) and labeled the outcome of each of 56 support cases. Most causes were outside the app: sleep and abnormal shutdown, Windows Update, USB unplugged, Wi-Fi drops. None of these were in the app logs, and the existing logs could not reconstruct what happened on a device.</p>
+
+<h2 id="storage">The storage decision changed three times</h2>
+<p class="small">Requirements: survives shutdown and offline · long retention for trends · isolated from the scan path · no new server or permissions · cost. Scan data comes with patient context, so it must not reach a third party; Amplitude receives only filtered usage events.</p>
+<dl>
+  <dt>Sentry</dt><dd>Sends patient context to a third party.</dd>
+  <dt>Amplitude only</dt><dd>1,024-character string limit; kept for usage flow only.</dd>
+  <dt>Production Redis</dt><dd>No memory cap (162 MB measured, 315 MB peak); a logging problem would stop the scan queue too.</dd>
+  <dt>Log-only Redis + ingest API</dt><dd>One more service to run, 14-day deletion, higher cost than object storage.</dd>
+  <dt>Postgres</dt><dd>Writes every 60 s keep the serverless DB awake.</dd>
+  <dt>Existing Firebase bucket (chosen)</dt><dd>The bucket already existed but was unused, so no new vendor; about $1/month expected.</dd>
+</dl>
+<p>The order it went in two days: log-only Redis + API → production Redis with per-device caps → dedicated bucket + ingest API → devices writing straight to the existing bucket.</p>
+
+<h2 id="rules">Three rules for the log</h2>
+<dl>
+  <dt>Every event answers a support question</dt><dd>55 event types, each mapped to the question it answers; an event without a question fails the test suite.</dd>
+  <dt>Collect in the main process</dt><dd>The most common failure is the screen process dying, and a buffer there dies with it. One collection point is also one place to enforce the personal-data filter.</dd>
+  <dt>Content-addressed, create-only uploads</dt><dd>Retries never create duplicates.</dd>
+</dl>
+
+<h2 id="day-one">Day one</h2>
+<p>Shipped 2026.11.13. On the first day, 15 devices sent 4,544 events, read without remote access. What they showed, and what was done:</p>
+<ul>
+  <li>Events stop at 13:30 with no shutdown record → check for a power cut or forced shutdown.</li>
+  <li>2 turntable-stop warnings, 3 USB unplugs → hardware connection check.</li>
+  <li>4 devices sleep before the app starts → one power setting per site.</li>
+  <li>The expected-config lookup fails on every boot → fix the lookup path.</li>
+  <li>Defects in the log itself → next app version.</li>
+</ul>
+
+<h2 id="touch">The touchscreen ticket</h2>
+<p>One open ticket, "the screen does not respond to touch", had a site visit with no cause found. The log showed 821 taps on an unnamed screen element on that device (0–18 on others), continuing after scans ended and resetting the idle timer. This points to phantom touch input from the monitor; it is not confirmed.</p>
+
+<h2 id="who">Who did what</h2>
+<p>Mine: reading and labeling the support chats, event design, the storage decision, collection in the main process, the event-to-question test, wiring the app to Firebase and Amplitude. Not mine: the Firebase bucket and Amplitude account, which existed but were not connected to the app.</p>
+<p class="small">The 56 outcome labels were made by hand; no LLM judge was built or compared against them.</p>
+</article>
+</main>
+</body>
+</html>
